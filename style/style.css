@@ -1,0 +1,9 @@
+.wrapper {
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 2.5rem;
+}
+
+.flow > *:has(+ *) {
+  margin-block-start: 1em;
+}
