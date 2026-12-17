@@ -1,0 +1,1474 @@
+/* 1. 위계 */
+.poster {
+  --fs-display: var(--step-5); /* 표시: 헤드라인 */
+  --fs-title: var(--step-2); /* 제목: 경고창 제목 */
+  --fs-body: var(--step-0); /* 본문: 색 코드 · 단추 */
+  --fs-meta: var(--step--1); /* 메타: 머리띠 · 대기열 · 점검 · 옵션 · 안내 */
+}
+/* 헤드라인 */
+@container poster (min-aspect-ratio: 5/4) {
+  .poster {
+    --fs-display: var(--step-6);
+  }
+} /* 가로 */
+@container poster (min-aspect-ratio: 5/4) and (min-height: 80rem) {
+  .poster {
+    --fs-display: var(--step-7);
+  }
+} /* 2560×1440 같은 큰 화면 */
+@container poster (max-width: 30rem) {
+  .poster {
+    --fs-display: var(--step-4);
+  }
+} /* 폰 */
+@container poster (max-height: 46rem) {
+  .poster {
+    --fs-display: var(--step-5);
+  }
+} /* 낮은 화면 */
+@container poster (max-aspect-ratio: 4/5) and (max-height: 66rem) {
+  .poster {
+    --fs-display: var(--step-4);
+  }
+} /* 세로 태블릿 · 폰 */
+@container poster (max-height: 32rem) {
+  .poster {
+    --fs-display: var(--step-4);
+  }
+} /* 가로로 눕힌 폰 */
+
+/* 2. 고른 색 초기값 #00FF00 */
+.poster {
+  --l: 0.866;
+  --c: 0.295;
+  --h: 142.5; /* 명도 · 채도 · 색상 */
+  --pl: 0.746;
+  --pc: 0.131; /* 인쇄 */
+  --field: oklch(var(--l) var(--c) var(--h));
+  --print: oklch(var(--pl) var(--pc) var(--h));
+
+  /* 색 위의 글자 바탕 명도 58% 기준*/
+  --on-field: oklch(
+    from var(--field) calc(0.16 + clamp(0, (0.58 - l) * 100, 1) * 0.81) 0.008 95
+  );
+  --on-print: oklch(
+    from var(--print) calc(0.16 + clamp(0, (0.58 - l) * 100, 1) * 0.81) 0.008 95
+  );
+}
+
+/* 문장은 두 벌(.out 인쇄 안 됨 / .in 인쇄됨)을 다 써 두고, 맞는 쪽만 보인다 */
+.poster[data-gamut='out'] .in,
+.poster[data-gamut='in'] .out {
+  display: none;
+}
+
+/* 3. 뼈대 · 인쇄 표시 */
+.poster {
+  --edge: var(--space-l);
+  --panel: clamp(var(--step-0) * 24, 36cqi, var(--step-0) * 27);
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: 'top' 'data' 'queue' '.' 'head' 'rip';
+  gap: var(--space-s);
+  padding: var(--edge);
+  background: var(--field);
+  color: var(--on-field);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+
+/* 인쇄 표시 선 */
+.marks {
+  /* 화면 네 모서리의 재단선 여덟 개 */
+  --t: calc(var(--edge) / 2); /* 재단 위치 */
+  --len: calc(var(--t) - 0.35em); /* 재단 위치에서 살짝 띄운 선 길이 */
+  --mark: oklch(from var(--on-field) l c h / 0.55);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) var(--t) 0 / 1px var(--len)
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 var(--t) / var(--len) 1px
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - var(--t)) 0 / 1px
+      var(--len) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% var(--t) / var(--len) 1px
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) var(--t) 100% / 1px var(--len)
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 calc(100% - var(--t)) /
+      var(--len) 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - var(--t)) 100% / 1px
+      var(--len) no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% calc(100% - var(--t)) /
+      var(--len) 1px no-repeat;
+}
+/* 핀 마크 */
+.marks::before,
+.marks::after,
+.reg {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--t) / 2);
+  width: calc(var(--t) * 0.8);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px solid var(--mark);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 50% / 1px 160% no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 50% / 160% 1px no-repeat;
+}
+.marks::after {
+  left: calc(100% - var(--t) / 2);
+}
+
+/* 4. 머리띠 · 색 코드 · 헤드라인 */
+.masthead {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding-bottom: var(--space-xs);
+  border-bottom: 1px solid currentColor;
+  font: 500 var(--fs-meta)/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.masthead b {
+  margin-right: 0.4em;
+  font: 400 1.35em var(--font-sans);
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.serial {
+  margin-left: auto;
+  font-size: 1.35em;
+} /* 오늘 날짜 */
+
+.data {
+  grid-area: data;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+.code {
+  font: 600 var(--fs-body)/1.1 var(--font-mono);
+  letter-spacing: -0.02em;
+}
+.verdict {
+  font: 400 var(--fs-meta)/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* 헤드라인 */
+.headline {
+  --fit: 15.4cqi;
+  grid-area: head;
+  align-self: end;
+  margin-left: -0.04em;
+  font: 800 min(var(--fs-display), var(--fit))/var(--leading-tight)
+    var(--font-sans);
+  letter-spacing: -0.05em;
+}
+/* 켜질 때 위에서부터 */
+.headline .type {
+  display: block;
+  animation: printline 0.7s 0.2s backwards steps(7);
+}
+@keyframes printline {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+.type .ink-out,
+.type .ink-in {
+  color: color-mix(in oklch, currentColor 11%, transparent);
+  transition: color 0.3s steps(3); /* 잉크가 세 번에 나눠 먹음 */
+}
+[data-gamut='out'] .type .ink-out,
+[data-gamut='in'] .type .ink-in {
+  color: currentColor;
+}
+
+/* 5. 색 코드 */
+.num {
+  position: relative;
+  display: inline-block;
+  padding: 0.5em 0.08em;
+  margin: -0.5em 0;
+  text-decoration: underline dotted 0.08em;
+  text-underline-offset: 0.2em;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.num::before {
+  content: attr(aria-label);
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0.4em;
+  padding: 0.35em 0.6em;
+  border-radius: 0.4em;
+  background: var(--on-field);
+  color: var(--field);
+  font: 500 var(--fs-meta)/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+.num:is(:hover, :focus-visible, :active)::before {
+  opacity: 1;
+  translate: -50% 0;
+}
+.num:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 0.2em;
+}
+.num:active {
+  text-decoration-style: solid;
+}
+
+/* 숫자 흔들리고, 옆에 설명 깜빡 */
+.poster:not([data-touched]) .num {
+  animation: wiggle 2.4s 2.6s infinite;
+}
+.poster:not([data-touched]) .num[data-k='g'] {
+  animation-delay: 2.8s;
+}
+.poster:not([data-touched]) .num[data-k='b'] {
+  animation-delay: 3s;
+}
+@keyframes wiggle {
+  0%,
+  70%,
+  100% {
+    translate: 0;
+  }
+  78% {
+    translate: -0.15em;
+  }
+  86% {
+    translate: 0.15em;
+  }
+}
+
+.code::after {
+  content: '← 숫자를 좌우로 끌어 색을 바꾸세요 →';
+  display: inline-block;
+  margin-left: 1em;
+  padding: 0.45em 0.6em;
+  vertical-align: 0.04em;
+  background: var(--on-field);
+  color: var(--field);
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  text-box: trim-both text alphabetic; /* 한글 위아래 여백 맞추기 (6 대기열의 설명) */
+  animation: hint 1.2s 2.6s backwards steps(1) infinite;
+}
+.poster[data-touched] .code::after {
+  display: none;
+}
+@keyframes hint {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 6. 출력 대기열 · RIP 진행 막대  */
+.queue {
+  grid-area: queue;
+  width: 100%;
+  max-width: 34em;
+  border-collapse: collapse;
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.queue caption {
+  caption-side: top;
+  padding-bottom: 0.7em;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.queue th,
+.queue td {
+  padding: 0.55em 0.8em 0.55em 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.queue th {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid currentColor;
+}
+.queue td {
+  border-bottom: 1px solid oklch(from var(--on-field) l c h / 0.25);
+}
+.queue td:nth-child(3) {
+  text-align: right;
+  padding-right: 1.6em;
+} /* ΔE */
+.queue tr:not(.me) td {
+  opacity: 0.55;
+}
+.queue tr.empty td {
+  opacity: 0.3;
+}
+.queue .me td {
+  background: var(--on-field);
+  color: var(--field);
+  font-weight: 600;
+}
+.queue .me td:first-child {
+  padding-left: 0.6em;
+}
+
+.queue .me td:last-child {
+  text-box: trim-both text alphabetic;
+}
+.queue .me td:last-child::after {
+  content: '▌';
+  margin-left: 0.3em;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.q-chip {
+  /* 방문자 지정화면색 */
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.6em;
+  vertical-align: -0.25em;
+  background: oklch(var(--l) var(--c) var(--h));
+  box-shadow: 0 0 0 1px oklch(from var(--on-field) l c h / 0.5);
+}
+.queue .me .q-chip {
+  box-shadow: 0 0 0 1px var(--field);
+}
+
+/* 상태 칸 */
+.st-cancel,
+.st-print {
+  display: none;
+}
+.poster:has(#job-cancel:checked, #job-print:checked) .st-idle {
+  display: none;
+}
+.poster:has(#job-cancel:checked) .st-cancel,
+.poster:has(#job-print:checked) .st-print {
+  display: inline;
+}
+
+.queue caption,
+.queue tr {
+  animation: type 0.16s backwards steps(2);
+}
+.queue caption {
+  animation-delay: 0.1s;
+}
+.queue thead tr {
+  animation-delay: 0.2s;
+}
+.queue tbody tr:nth-child(1) {
+  animation-delay: 0.3s;
+}
+.queue tbody tr:nth-child(2) {
+  animation-delay: 0.4s;
+}
+.queue tbody tr:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.queue tbody tr:nth-child(4) {
+  animation-delay: 0.6s;
+}
+@keyframes type {
+  from {
+    opacity: 0;
+  }
+}
+
+/* RIP 진행 막대 */
+.rip {
+  grid-area: rip;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding-top: var(--space-xs);
+  border-top: 1px solid currentColor;
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.rip > span:first-child {
+  font-weight: 700;
+}
+.rip-bar {
+  --p: 62%; /* 얼마나 찼나 */
+  flex: 1;
+  height: 0.9em;
+  border: 1px solid currentColor;
+  background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 0.5em,
+      transparent 0 0.7em
+    )
+    0 0 / var(--p) 100% no-repeat;
+  transition: background-size 1.2s steps(10);
+  animation: run 1.1s 0.5s backwards steps(11);
+}
+[data-gamut='out'] .rip-bar {
+  background:
+    linear-gradient(var(--danger), var(--danger)) calc(var(--p) - 0.6em) 0 /
+      0.5em 100% no-repeat,
+    /* 빨간 끝 칸 */
+    repeating-linear-gradient(90deg, currentColor 0 0.5em, transparent 0 0.7em)
+      0 0 / calc(var(--p) - 0.7em) 100% no-repeat;
+  animation:
+    run 1.1s 0.5s backwards steps(11),
+    stall 1s 1.6s steps(1) infinite;
+}
+[data-gamut='in'] .rip-bar {
+  --p: 100%;
+}
+@keyframes run {
+  from {
+    background-size: 0 100%;
+  }
+}
+@keyframes stall {
+  50% {
+    background-size:
+      0 100%,
+      calc(var(--p) - 0.7em) 100%;
+  }
+}
+/* 인쇄를 누르면 */
+.poster:has(#job-print:checked) .rip-bar {
+  background: repeating-linear-gradient(
+      90deg,
+      currentColor 0 0.5em,
+      transparent 0 0.7em
+    )
+    0 0 / 100% 100% no-repeat;
+  animation: fill 0.7s 0.2s backwards steps(7);
+}
+@keyframes fill {
+  from {
+    background-size: 62% 100%;
+  }
+}
+
+/* 7. 경고창 */
+.dialog {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: var(--edge);
+  translate: -50% 0;
+  width: min(26em, 100% - var(--edge) * 2);
+  display: grid;
+  gap: var(--space-s);
+  padding: var(--space-m);
+  background: var(--grain), var(--surface); /* 종이 결 + 종이 */
+  background-blend-mode: multiply, normal;
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 var(--space-s) var(--space-xl) var(--shadow);
+  animation: pop 0.5s 1.4s backwards cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  transition:
+    opacity 0.3s,
+    scale 0.3s,
+    visibility 0s;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .dialog {
+    background-blend-mode: soft-light, normal;
+  } /* 어두운 종이에는 곱하기X */
+}
+.dialog::before {
+  /* 재단선 */
+  --mark: var(--on-field);
+  content: '';
+  position: absolute;
+  inset: -0.9em;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 0.9em 0 / 1px 0.6em no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 0.9em / 0.6em 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - 0.9em) 0 / 1px 0.6em
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% 0.9em / 0.6em 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0.9em 100% / 1px 0.6em no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 calc(100% - 0.9em) / 0.6em 1px
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - 0.9em) 100% / 1px
+      0.6em no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% calc(100% - 0.9em) / 0.6em
+      1px no-repeat;
+}
+/* 취소하거나 인쇄 */
+.poster:has(#job-cancel:checked, #job-print:checked) .dialog {
+  opacity: 0;
+  scale: 0.94;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    scale 0.3s,
+    visibility 0s 0.3s;
+}
+
+/* 머리줄 */
+.d-signal {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-bottom: 0.7em;
+  border-bottom: 3px double var(--text);
+  font: 500 var(--fs-meta)/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.d-signal span {
+  white-space: nowrap;
+}
+.d-title {
+  font: 400 var(--fs-title)/var(--leading-snug) var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.d-msg {
+  margin-top: calc(var(--space-s) * -0.6);
+  font-size: var(--fs-meta);
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.d-swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: 500 var(--fs-meta)/1 var(--font-mono);
+}
+.d-swatch b {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+.chip {
+  flex: none;
+  width: 2.6em;
+  height: 1.8em;
+  transition: background-color 0.3s;
+}
+.chip-screen {
+  background: var(--field);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.chip-ink {
+  background: var(--grain), var(--print);
+  background-blend-mode: multiply;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* 출력 전 점검 */
+.preflight {
+  display: grid;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--text);
+  font: 400 var(--fs-meta)/1 var(--font-mono);
+}
+.preflight::before {
+  /* 점검 제목 */
+  content: '점검 결과 · 문제 1건';
+  padding-block: 0.7em 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+[data-gamut='in'] .preflight::before {
+  content: '점검 결과 · 문제 없음';
+}
+.preflight li {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 0.55em;
+  border-bottom: 1px solid var(--line);
+}
+.preflight li > span {
+  color: var(--text-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.preflight b {
+  font-weight: 500;
+}
+[data-gamut='out'] .pf-gamut b {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* 인쇄 옵션 표 */
+.d-settings {
+  border-top: 1px solid var(--text);
+}
+.d-settings div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-block: 0.6em;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-meta);
+}
+.d-settings dt {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+.d-settings dd {
+  position: relative;
+  text-align: right;
+  font-weight: 500;
+}
+.plates-line {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* 교정부호 동그라미 */
+[data-gamut='out'] .d-settings div:first-child dd::before {
+  content: '';
+  position: absolute;
+  inset: -0.45em -0.6em;
+  border: 1.5px solid var(--danger);
+  border-radius: 50%;
+  rotate: -2deg;
+  animation: circle 0.4s 1.6s backwards ease-out;
+}
+@keyframes circle {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* 도장 */
+.d-stamp,
+.stamp {
+  position: absolute;
+  border: 0.14em solid currentColor;
+  border-radius: 0.12em;
+  outline: 0.05em solid currentColor;
+  outline-offset: 0.12em;
+  color: oklch(from var(--danger) l c h / 0.85);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  mask:
+    var(--grain) 0 0 / 120px,
+    linear-gradient(#000, #000);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+[data-gamut='in'] :is(.d-stamp, .stamp) {
+  color: oklch(from var(--notice) l c h / 0.85);
+} /* 파랑 */
+
+.d-stamp {
+  /* 머리줄 오른쪽 끝에 쾅 */
+  z-index: 1;
+  top: 50%;
+  right: 0;
+  translate: 6% -58%;
+  rotate: -8deg;
+  padding: 0.2em 0.5em 0.25em;
+  font-family: var(--font-sans);
+  font-size: var(--step-3);
+  line-height: 1.15;
+  animation: slam 0.34s 2.1s backwards;
+}
+[data-gamut='out'] .d-stamp {
+  display: none;
+} /* ㄴㄴ */
+[data-gamut='in'] .d-stamp {
+  animation-delay: 0.3s;
+} /* ㅇㅋ */
+.poster:has(#job-refuse:checked) .d-stamp {
+  display: block;
+  animation-delay: 0.42s;
+}
+.poster:has(#job-refuse:checked) .dialog > * {
+  animation: thud 0.3s 0.62s;
+} /* 도장이 닿는 순간 글자들 */
+
+/* 도장 쾅! */
+@keyframes slam {
+  0% {
+    scale: 3.2;
+    opacity: 0;
+    rotate: -15deg;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  60% {
+    scale: 0.93;
+    opacity: 1;
+    rotate: -8deg;
+    filter: saturate(1.4) brightness(0.85);
+    animation-timing-function: ease-out;
+  }
+  78% {
+    scale: 1.03;
+  }
+  100% {
+    scale: 1;
+    rotate: -8deg;
+  }
+}
+@keyframes thud {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(4px);
+  }
+  65% {
+    transform: translateY(-1px);
+  }
+}
+
+/* 인쇄할 수 없는 색이면 처음엔 '인쇄', 거절된 뒤엔 '그래도 인쇄' */
+.d-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+.btn {
+  font-size: var(--fs-body);
+}
+.dialog .btn {
+  font-weight: 400;
+}
+.btn-try,
+.anyway {
+  display: none;
+}
+[data-gamut='out'] .btn-try {
+  display: inline-flex;
+}
+[data-gamut='out'] .btn-go,
+.poster:has(#job-refuse:checked) .btn-try {
+  display: none;
+}
+.poster:has(#job-refuse:checked) .btn-go {
+  display: inline-flex;
+  animation:
+    shake 0.42s,
+    lock 2.2s;
+}
+@keyframes shake {
+  20% {
+    translate: -0.35em 0;
+  }
+  40% {
+    translate: 0.3em 0;
+  }
+  60% {
+    translate: -0.2em 0;
+  }
+  80% {
+    translate: 0.1em 0;
+  }
+}
+@keyframes lock {
+  from,
+  to {
+    pointer-events: none;
+  }
+} /* '그래도'가 다 찍힐 때까지는 눌리지 ㄴ */
+
+/* 그래도 추가 */
+.poster:has(#job-refuse:checked) .anyway {
+  display: inline-block;
+  margin-right: 0.3em;
+  rotate: -4deg;
+  color: var(--danger);
+  font-weight: 700;
+  white-space: nowrap;
+  mask:
+    var(--grain) 0 0 / 90px,
+    linear-gradient(#000, #000);
+  mask-composite: exclude;
+  animation:
+    open 0.3s 1.62s backwards cubic-bezier(0.3, 0, 0.2, 1),
+    inkin 0.38s 1.8s backwards;
+}
+.poster:has(#job-refuse:checked) .btn-go .anyway {
+  color: oklch(from var(--danger) calc(l + 0.12) c h);
+}
+@keyframes open {
+  from {
+    max-width: 0;
+    margin-right: 0;
+    opacity: 0;
+  }
+  to {
+    max-width: 3.4em;
+    opacity: 0;
+  }
+}
+
+@keyframes inkin {
+  0% {
+    scale: 1.9;
+    rotate: -13deg;
+    opacity: 0;
+    filter: blur(3px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  55% {
+    scale: 0.92;
+    rotate: -4deg;
+    opacity: 1;
+    filter: blur(0);
+    animation-timing-function: ease-out;
+  }
+  78% {
+    scale: 1.05;
+  }
+  100% {
+    scale: 1;
+    rotate: -4deg;
+  }
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--button);
+    color: var(--on-button);
+    border-color: var(--button);
+  }
+  .dialog .btn-primary:hover {
+    background: var(--print);
+    color: var(--on-print);
+    border-color: var(--print);
+  }
+  .poster:has(#job-refuse:checked) .dialog .btn-go:hover {
+    background: var(--button);
+    color: var(--on-button);
+    border-color: var(--button);
+  }
+}
+
+/* 8. 취소 - 색은 화면에만 남는다 */
+.toast {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--edge) + 2.6em);
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  width: max-content;
+  max-width: calc(100% - var(--edge) * 2);
+  padding: 0.5em 0.5em 0.5em 1.4em;
+  background: var(--button);
+  color: var(--on-button);
+  font-size: var(--fs-meta);
+  translate: -50% calc(100% + var(--edge) * 2); /* 평소엔 화면 아래에 숨어 있 */
+  visibility: hidden;
+  transition:
+    translate 0.4s ease-in,
+    visibility 0s 0.4s;
+}
+.toast .btn {
+  border-color: currentColor;
+  font-size: var(--fs-meta);
+}
+.poster:has(#job-cancel:checked) .toast {
+  translate: -50% 0;
+  visibility: visible;
+  transition: translate 0.5s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ============================================================================= */
+
+/* 9. 인쇄 */
+.desk {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--room);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0s 0.6s;
+}
+.output {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: var(--space-s);
+  padding: var(--edge);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.6s;
+}
+
+/* 교정지 */
+.sheet {
+  --mark: var(--ink-k); /* 인쇄 표시의 색 = 먹 */
+  container: sheet / inline-size;
+  position: relative;
+  height: min(100%, (100cqi - var(--edge) * 2) * 1.414);
+  aspect-ratio: 1 / 1.414; /* A판 비율 */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'print print' 'bar plates' 'slug slug';
+  background:
+    var(--grain), var(--fibre), var(--sheet); /* 종이 질감: 알갱이 + 섬유 */
+  color: var(--ink-k);
+  box-shadow:
+    inset 0 0 1.5em oklch(50% 0.03 80 / 0.15),
+    0 var(--space-s) var(--space-xl) oklch(0% 0 0 / 0.35);
+  translate: 0 120cqb;
+  transition: translate 0.4s ease-in;
+}
+
+.print {
+  grid-area: print;
+  position: relative;
+  margin: 9cqi 9cqi 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 3cqi;
+  padding: 6cqi;
+  background:
+    var(--grain),
+    radial-gradient(circle, oklch(0% 0 0 / 0.1) 35%, transparent 40%) 0 0 / 4px
+      4px,
+    var(--print);
+  background-blend-mode: multiply;
+  color: var(--on-print);
+}
+.print::before {
+  /* 재단선 */
+  content: '';
+  position: absolute;
+  inset: -4cqi;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--mark), var(--mark)) 4cqi 0 / 1px 3cqi no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 4cqi / 3cqi 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - 4cqi) 0 / 1px 3cqi
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% 4cqi / 3cqi 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 4cqi 100% / 1px 3cqi no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 0 calc(100% - 4cqi) / 3cqi 1px
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) calc(100% - 4cqi) 100% / 1px 3cqi
+      no-repeat,
+    linear-gradient(var(--mark), var(--mark)) 100% calc(100% - 4cqi) / 3cqi 1px
+      no-repeat;
+}
+.print-top {
+  display: flex;
+  justify-content: space-between;
+  font: 500 3cqi/1 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+.print-top b {
+  font: 700 1.3em var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.print-code {
+  position: relative;
+  justify-self: start;
+  font: 500 4.4cqi/1 var(--font-mono);
+}
+.print-title {
+  align-self: end;
+  font: 800 14.4cqi/var(--leading-tight) var(--font-sans);
+  letter-spacing: -0.05em;
+}
+
+[data-gamut='out'] .print-code::before {
+  content: '';
+  position: absolute;
+  inset: -1.2cqi -2cqi;
+  border: 0.35cqi solid var(--danger);
+  border-radius: 50%;
+  rotate: -3deg;
+}
+[data-gamut='out'] .print-code::after {
+  content: '색 바뀜';
+  position: absolute;
+  left: calc(100% + 3cqi);
+  top: 50%;
+  translate: 0 -50%;
+  padding-left: 7cqi;
+  background: linear-gradient(var(--danger), var(--danger)) 0 50% / 6cqi 0.35cqi
+    no-repeat;
+  color: var(--danger);
+  font: 700 3.2cqi/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+/* 컬러 바: C M Y K, 두 잉크 겹침(CM CY MY), 이번에 찍은 색 */
+.bar {
+  grid-area: bar;
+  display: flex;
+  height: 4cqi;
+  margin: 2.5cqi 2cqi 0 9cqi;
+  align-self: center;
+}
+.bar i {
+  flex: 1;
+  background-blend-mode: multiply;
+}
+.bar i:nth-child(1) {
+  background: var(--ink-c);
+}
+.bar i:nth-child(2) {
+  background: var(--ink-m);
+}
+.bar i:nth-child(3) {
+  background: var(--ink-y);
+}
+.bar i:nth-child(4) {
+  background: var(--ink-k);
+}
+.bar i:nth-child(5) {
+  background: linear-gradient(var(--ink-c), var(--ink-c)), var(--ink-m);
+}
+.bar i:nth-child(6) {
+  background: linear-gradient(var(--ink-c), var(--ink-c)), var(--ink-y);
+}
+.bar i:nth-child(7) {
+  background: linear-gradient(var(--ink-m), var(--ink-m)), var(--ink-y);
+}
+.bar i:nth-child(8) {
+  background: var(--grain), var(--print);
+  flex: 2;
+}
+
+.plates {
+  grid-area: plates;
+  display: flex;
+  gap: 1.6cqi;
+  margin: 2.5cqi 9cqi 0 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+  font: 500 2.4cqi/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.plates b {
+  margin-right: 0.3em;
+  font-weight: 700;
+}
+
+.slug {
+  grid-area: slug;
+  margin: 1.6cqi 9cqi 5cqi;
+  font: 400 1.9cqi/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: oklch(from var(--ink-k) l c h / 0.7);
+}
+
+.reg {
+  width: 3.6cqi;
+  border-width: 0.25cqi;
+}
+.reg:nth-of-type(1) {
+  left: 50%;
+  top: 4.5cqi;
+}
+.reg:nth-of-type(2) {
+  left: 50%;
+  top: auto;
+  bottom: 1.2cqi;
+  translate: -50% 0;
+}
+.reg:nth-of-type(3) {
+  left: 4.5cqi;
+}
+.reg:nth-of-type(4) {
+  left: calc(100% - 4.5cqi);
+}
+
+.stamp {
+  right: 13cqi;
+  top: 36%;
+  padding: 1.2cqi 2cqi 1.4cqi;
+  border-width: 0.6cqi;
+  outline-width: 0.25cqi;
+  outline-offset: 0.6cqi;
+  rotate: -9deg;
+  font-size: 6cqi;
+  line-height: 1.1;
+  text-align: center;
+  mix-blend-mode: multiply;
+}
+.stamp small {
+  display: block;
+  margin-top: 0.4em;
+  font: 500 2.2cqi/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@keyframes stamp {
+  from {
+    scale: 2.2;
+    opacity: 0;
+  }
+}
+
+.output figcaption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  max-width: 40rem;
+  color: var(--text);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.output figcaption .chip {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.3em;
+  vertical-align: -0.15em;
+}
+
+/* 인쇄 상태 */
+.poster:has(#job-print:checked) .desk {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s 0.9s;
+}
+.poster:has(#job-print:checked) .output {
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.poster:has(#job-print:checked) .sheet {
+  translate: 0 0;
+  transition: translate 2.4s 1.2s steps(12);
+} /* 프린터처럼 한 줄씩 끊어서 밀어낸다 */
+.poster:has(#job-print:checked) .output figcaption {
+  opacity: 1;
+  transition-delay: 3.6s;
+}
+.poster:has(#job-print:checked) .stamp {
+  animation: stamp 0.25s 3.9s backwards cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+/* ===================================================================================================== */
+
+/* 10. 커서 */
+.cursor {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .poster {
+    cursor: none;
+  }
+  .dialog,
+  .toast,
+  .output .sheet,
+  .output figcaption {
+    cursor: auto;
+  }
+  .cursor {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--on-field);
+  }
+  .cursor::before,
+  .cursor::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .cursor::before {
+    width: 100%;
+    height: 1px;
+    translate: 0 var(--y, -9px);
+  }
+  .cursor::after {
+    width: 1px;
+    height: 100%;
+    translate: var(--x, -9px) 0;
+  }
+  .cursor i {
+    /* 핀 마크: SVG를 마스크로 씌우고 글자색으로 칠한다 */
+    position: absolute;
+    width: 40px;
+    aspect-ratio: 1;
+    margin: -20px;
+    translate: var(--x, -99px) var(--y, -99px);
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23000'%3E%3Ccircle cx='20' cy='20' r='8.5'/%3E%3Cpath d='M20 0v40M0 20h40'/%3E%3C/svg%3E");
+  }
+
+  .poster:not(:hover) .cursor,
+  .poster:has(
+      :is(.dialog, .toast, .output .sheet, .output figcaption, .num):hover
+    )
+    .cursor {
+    opacity: 0;
+  }
+  .poster:has(#job-print:checked) {
+    cursor: auto;
+  }
+  .poster:has(#job-print:checked) .cursor {
+    display: none;
+  }
+}
+
+/* 11. 반응형 */
+
+/* 폰 */
+@container poster (max-width: 30rem) {
+  .poster {
+    --edge: var(--space-m);
+    gap: var(--space-xs);
+  }
+  .code::after {
+    display: table;
+    margin: 0.6em 0 0;
+  }
+  .dialog {
+    left: var(--space-s);
+    right: var(--space-s);
+    bottom: var(--space-s);
+    translate: 0 0;
+    width: auto;
+    gap: var(--space-xs);
+  }
+  .poster:has(#job-cancel:checked, #job-print:checked) .dialog {
+    scale: 1;
+    opacity: 1;
+    translate: 0 120%;
+  } /* 아래로 빠짐 */
+  .d-actions {
+    flex-direction: column-reverse;
+  }
+  .d-actions .btn {
+    width: 100%;
+  }
+  .toast {
+    width: calc(100% - var(--edge) * 2);
+  }
+  .output figcaption {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .verdict,
+  .marks::before,
+  .marks::after,
+  .d-msg,
+  .preflight,
+  .rip-msg,
+  .queue thead,
+  .queue caption,
+  .queue tr:not(.me),
+  .queue td:nth-child(3) {
+    display: none;
+  }
+}
+
+/* 낮은 화면 */
+@container poster (max-height: 46rem) {
+  .queue thead, .queue caption, .queue tr:not(.me),                  /* 대기열은 이 포스터 줄만 */
+  .preflight li:nth-child(n+2), .d-msg,                              /* 점검은 색 줄만 */
+  .d-settings div:nth-child(n+4) {
+    display: none;
+  } /* 옵션은 용지 줄 빼고 */
+}
+@container poster (max-width: 30rem) and (max-height: 44rem) {
+  .d-settings div:nth-child(n + 3) {
+    display: none;
+  }
+}
+@container poster (max-height: 32rem) {
+  /* 가로로 눕힌 폰 */
+  .poster {
+    --edge: var(--space-m);
+  }
+  .dialog {
+    gap: var(--space-xs);
+    padding: var(--space-s);
+  }
+  .verdict,
+  .queue,
+  .rip,
+  .preflight,
+  .d-msg,
+  .d-settings {
+    display: none;
+  }
+}
+
+/* 세로 */
+@container poster (max-aspect-ratio: 4/5) {
+  .poster {
+    grid-template-rows: auto auto auto auto auto minmax(0, 1fr);
+    grid-template-areas: 'top' 'data' 'queue' 'head' 'rip' '.';
+  }
+  .headline {
+    align-self: start;
+    margin-top: var(--space-xs);
+  }
+  .queue caption,
+  .queue tbody tr:first-child,
+  .preflight li:nth-child(n + 2),
+  .d-msg {
+    display: none;
+  }
+}
+
+/* 정사각 · 가로 */
+@container poster (min-aspect-ratio: 4/5) {
+  .poster {
+    padding-right: calc(var(--panel) + var(--edge));
+  }
+  .headline {
+    --fit: calc((100cqi - var(--panel) - var(--edge) * 3) / 5.9);
+  }
+  .marks::after,
+  .dialog::before {
+    display: none;
+  }
+  .dialog {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    translate: 0 0;
+    width: var(--panel);
+    align-content: center;
+    padding: var(--edge);
+    box-shadow:
+      -1px 0 0 var(--line),
+      calc(var(--space-s) * -1) 0 var(--space-xl) var(--shadow);
+    animation-name: dock;
+  }
+  .poster:has(#job-cancel:checked, #job-print:checked) .dialog {
+    scale: 1;
+    opacity: 1;
+    translate: 100% 0;
+    transition:
+      translate 0.4s ease-in,
+      visibility 0s 0.4s;
+  }
+  .poster:has(#job-cancel:checked) {
+    padding-right: var(--edge);
+    transition: padding 0.4s 0.3s;
+  }
+  .toast {
+    left: auto;
+    right: var(--edge);
+    translate: 0 calc(100% + var(--edge) * 2);
+  }
+  .poster:has(#job-cancel:checked) .toast {
+    translate: 0 0;
+  }
+}
+@keyframes dock {
+  from {
+    translate: 100% 0;
+  }
+}
+
+/* 정사각만 */
+@container poster (min-aspect-ratio: 4/5) and (max-aspect-ratio: 5/4) {
+  .poster {
+    --panel: 40cqi;
+  }
+  .d-msg,
+  .d-settings div:nth-child(n + 3),
+  .preflight li:nth-child(n + 2),
+  .queue td:nth-child(3),
+  .queue th:nth-child(3) {
+    display: none;
+  }
+  .toast {
+    top: calc(var(--edge) + 3.2em);
+    bottom: auto;
+    translate: 0 calc(-100% - var(--edge) * 3);
+  }
+}
+
+/* 가로 */
+@container poster (min-aspect-ratio: 5/4) {
+  .poster {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: 'top' 'data' 'queue' 'head' 'rip';
+  }
+  .headline {
+    container-type: size;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .headline .type {
+    font-size: min(var(--fs-display), 100cqi / 4.85, 100cqb / 2.95);
+  }
+}
+/* 큰 글자의 노트북 화면 */
+@container poster (min-aspect-ratio: 5/4) and (min-width: 80rem) and (max-height: 52rem) {
+  .queue thead,
+  .queue caption,
+  .queue tr:not(.me) {
+    display: none;
+  }
+}

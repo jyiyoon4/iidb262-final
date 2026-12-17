@@ -1,0 +1,80 @@
+/* 1. 타입 스케일 */
+:root {
+  --ratio: 1.414;
+  --step-0: clamp(1rem, 0.5rem + 1.25vmin, 1.375rem); /*  16 → 22px  */
+  --step--1: calc(var(--step-0) / var(--ratio)); /*  11 → 16px  */
+  --step-1: calc(var(--step-0) * var(--ratio)); /*  23 → 31px  */
+  --step-2: calc(var(--step-1) * var(--ratio)); /*  32 → 44px  */
+  --step-3: calc(var(--step-2) * var(--ratio)); /*  45 → 62px  */
+  --step-4: calc(var(--step-3) * var(--ratio)); /*  64 → 88px  */
+  --step-5: calc(var(--step-4) * var(--ratio)); /*  91 → 124px */
+  --step-6: calc(var(--step-5) * var(--ratio)); /* 128 → 176px */
+  --step-7: calc(var(--step-6) * var(--ratio)); /* 181 → 249px */
+}
+@media (min-width: 80rem) and (min-height: 45rem),
+  (min-width: 60rem) and (min-height: 90rem) {
+  /* 1280×720보다 큰 가로 화면, 960×1440보다 큰 세로 화면: 24 → 32px, 더 줄지 않는다 */
+  :root {
+    --step-0: clamp(1.5rem, 0.5rem + 1.6vmin, 2rem);
+  }
+}
+
+/* 2. 서체 · 행간 · 간격*/
+:root {
+  --font-sans: 'Nanum Myeongjo', 'Noto Serif KR', serif;
+  --font-mono: 'Courier Prime', 'Nanum Myeongjo', ui-monospace, monospace;
+
+  --leading-tight: 0.95; /* 헤드라인 */
+  --leading-snug: 1.1; /* 경고창 제목 */
+  --leading-body: 1.55; /* 본문 */
+
+  --space-xs: var(--step--1);
+  --space-s: var(--step-0);
+  --space-m: var(--step-1);
+  --space-l: var(--step-2);
+  --space-xl: var(--step-3);
+}
+
+/* 3. 색 */
+:root {
+  /* 먹(K) 단계: L을 97%에서 16%까지 9%씩. 이름은 먹 농도처럼 00~90 */
+  --k-00: oklch(97% 0.008 95);
+  --k-10: oklch(88% 0.008 95);
+  --k-20: oklch(79% 0.008 95);
+  --k-30: oklch(70% 0.008 95);
+  --k-40: oklch(61% 0.008 95);
+  --k-50: oklch(52% 0.008 95);
+  --k-60: oklch(43% 0.008 95);
+  --k-70: oklch(34% 0.008 95);
+  --k-80: oklch(25% 0.008 95);
+  --k-90: oklch(16% 0.008 95);
+
+  /* 잉크: FOGRA39(코팅지 인쇄 표준)의 C · M · Y · K 100%를 oklch로 옮긴 값 */
+  --ink-c: oklch(60.7% 0.209 222);
+  --ink-m: oklch(57.7% 0.232 357);
+  --ink-y: oklch(89.7% 0.196 102);
+  --ink-k: oklch(25% 0.003 0);
+  --sheet: oklch(95.7% 0.005 269);
+
+  /* 도장 잉크 */
+  --danger: oklch(55% 0.21 27);
+  --notice: oklch(52% 0.14 255);
+}
+
+/* 종이 질감 */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 -.9 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .47 0 0 0 0 .42 0 0 0 -2.2 1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+/* 4. 라이트/다크 */
+:root {
+  --room: light-dark(var(--k-00), var(--k-90)); /* 배경 · 인쇄했을 때의 책상 */
+  --text: light-dark(var(--k-90), var(--k-00));
+  --text-soft: light-dark(var(--k-60), var(--k-30));
+  --line: light-dark(var(--k-20), var(--k-70));
+  --surface: light-dark(var(--k-00), var(--k-80)); /* 경고창(교정 전표) */
+  --button: light-dark(var(--k-90), var(--k-00));
+  --on-button: light-dark(var(--k-00), var(--k-90));
+  --shadow: light-dark(oklch(16% 0.008 95 / 0.25), oklch(0% 0 0 / 0.6));
+}

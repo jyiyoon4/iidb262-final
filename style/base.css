@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  container: poster / size;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--room);
+  color: var(--text);
+  font: 400 var(--step-0)/var(--leading-body) var(--font-sans);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+
+/* 라디오 - 채널을바꾸자 */
+.state {
+  position: fixed;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 키보드 - 숨은 라디오일 때, 선택 보이게 */
+.poster:has(#job-idle:focus-visible) [for='job-idle'],
+.poster:has(#job-refuse:focus-visible) [for='job-refuse'],
+.poster:has(#job-cancel:focus-visible) [for='job-cancel'],
+.poster:has(#job-print:focus-visible) [for='job-print'] {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* <label> */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.75em 1.4em;
+  border: 1px solid currentColor;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.btn-primary {
+  background: var(--button);
+  color: var(--on-button);
+  border-color: var(--button);
+}
+
+/* 화면X 스크린리더만O */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 애니메이션 효과 끈 환경 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

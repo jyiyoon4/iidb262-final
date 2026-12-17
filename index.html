@@ -1,29 +1,319 @@
 <!doctype html>
 <html lang="ko">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>[IIDB262] 정지윤 202521252</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>그래도 인쇄 — 이 색은 인쇄되지 않습니다 · iidb 262 final</title>
+    <meta
+      name="description"
+      content="iidb 262 final · 08 C. 화면의 색을 골라 인쇄해 보는 포스터. 종이에 옮길 수 없는 색이면 경고창이 뜬다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Courier+Prime:wght@400;700&display=swap"
+    />
     <link rel="stylesheet" href="./style/reset.css" />
-    <link rel="stylesheet" href="./style/style.css" />
+    <link rel="stylesheet" href="./style/tokens.css" />
+    <link rel="stylesheet" href="./style/base.css" />
+    <link rel="stylesheet" href="./style/" />
   </head>
   <body>
-    <div class="wrapper flow">
-      <h1>제목</h1>
-      <h2>부제목</h2>
-      <p>
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Repellendus
-        totam sapiente obcaecati animi suscipit praesentium laudantium dolores
-        quisquam tempora porro facere error quibusdam minus ipsum, commodi
-        eligendi, beatae maiores illum accusantium. Itaque nisi vero sit amet
-        eveniet harum facilis similique dolores accusantium, maiores ea eius
-        suscipit sint eos magnam. Veniam maxime, rerum quia dolor explicabo amet
-        sunt dolorem labore aliquid rem enim hic nulla cumque maiores vero vel
-        eius dolorum, consequuntur, facere deleniti sapiente. Quasi dolore
-        deleniti rerum iste delectus officiis perferendis optio eius, minima
-        fuga autem eum nostrum natus ullam fugit tenetur in maiores officia
-        eaque. Deleniti, laborum minus!
+    <main class="poster" data-gamut="out">
+      <input
+        class="state"
+        type="radio"
+        name="job"
+        id="job-idle"
+        aria-label="처음으로"
+      />
+      <input
+        class="state"
+        type="radio"
+        name="job"
+        id="job-refuse"
+        aria-label="인쇄 (인쇄할 수 없는 색이면 거절된다)"
+      />
+      <input
+        class="state"
+        type="radio"
+        name="job"
+        id="job-cancel"
+        aria-label="인쇄 취소"
+      />
+      <input
+        class="state"
+        type="radio"
+        name="job"
+        id="job-print"
+        aria-label="인쇄"
+      />
+
+      <!-- 머리띠 -->
+      <header class="masthead">
+        <p><b>iidb 262 final</b></p>
+        <p class="serial"><time class="today"></time></p>
+      </header>
+
+      <!-- 색 정보 -->
+      <div class="data">
+        <p class="code">
+          rgb(<span
+            class="num"
+            data-k="r"
+            tabindex="0"
+            role="slider"
+            aria-label="빨강 R"
+            aria-valuemin="0"
+            aria-valuemax="255"
+            aria-valuenow="0"
+            >0</span
+          >
+          <span
+            class="num"
+            data-k="g"
+            tabindex="0"
+            role="slider"
+            aria-label="초록 G"
+            aria-valuemin="0"
+            aria-valuemax="255"
+            aria-valuenow="255"
+            >255</span
+          >
+          <span
+            class="num"
+            data-k="b"
+            tabindex="0"
+            role="slider"
+            aria-label="파랑 B"
+            aria-valuemin="0"
+            aria-valuemax="255"
+            aria-valuenow="0"
+            >0</span
+          >)
+        </p>
+
+        <!-- 판정 -->
+        <p class="verdict">
+          <span class="out"
+            >종이와 ΔE <output class="v-de">20</output>만큼 떨어진 색</span
+          >
+          <span class="in">종이와 같은 색</span>
+        </p>
+      </div>
+
+      <!-- 헤드라인 -->
+      <h1 class="headline">
+        <span class="sr out">이 색은 인쇄되지 않습니다.</span
+        ><span class="sr in">이 색은 인쇄됩니다.</span>
+        <span class="type" aria-hidden="true"
+          ><span class="ink">이 색은</span><br />
+          <span class="ink">인쇄</span><span class="ink-out">되지 않</span
+          ><br />
+          <span class="ink-in">됩</span><span class="ink-out">습</span
+          ><span class="ink">니다.</span></span
+        >
+      </h1>
+
+      <!-- 출력 대기열 -->
+      <table class="queue" aria-label="출력 대기열">
+        <caption>
+          출력
+          <output class="v-total">0</output>
+          · 그래도 인쇄
+          <output class="v-anyway">0</output>
+          · 화면에 남김
+          <output class="v-cancel">0</output>
+        </caption>
+        <thead>
+          <tr>
+            <th>번호</th>
+            <th>색</th>
+            <th>ΔE</th>
+            <th>상태</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="me">
+            <td><output class="v-job">0801</output></td>
+            <td>
+              <i class="q-chip"></i><output class="v-code">rgb(0 255 0)</output>
+            </td>
+            <td><output class="v-de">20</output></td>
+            <td>
+              <span class="st-idle"
+                ><span class="out">▲ 색역 경고</span
+                ><span class="in">● 출력 준비</span></span
+              >
+              <span class="st-cancel">■ 보류</span>
+              <span class="st-print"
+                ><span class="out">▶ 그래도 인쇄</span
+                ><span class="in">▶ 출력 완료</span></span
+              >
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <!-- 진행 막대 -->
+      <p class="rip" aria-hidden="true">
+        <span>RIP</span><i class="rip-bar"></i
+        ><span class="rip-msg"
+          ><span class="out">색역 검사에서 멈춤</span
+          ><span class="in">색역 검사 통과</span></span
+        >
       </p>
-    </div>
+      <!-- 재단선 + 양옆 핀 마크 -->
+      <div class="marks" aria-hidden="true"></div>
+
+      <!-- 교정 전표 -->
+      <section
+        class="dialog"
+        role="alertdialog"
+        aria-labelledby="d-title"
+        aria-describedby="d-msg"
+      >
+        <p class="d-signal">
+          <span>교정지 08C-1</span>
+          <span class="d-stamp" aria-hidden="true"
+            ><span class="out">반려</span><span class="in">승인</span></span
+          >
+        </p>
+        <h2 class="d-title" id="d-title">
+          <span class="out"
+            ><span class="anyway">그래도</span>인쇄하시겠습니까?</span
+          >
+          <span class="in">이 색으로 인쇄하시겠습니까?</span>
+        </h2>
+        <p class="d-msg" id="d-msg">
+          <span class="out"
+            >종이에는 이 색 대신 아래의 잉크 색이 찍힙니다.</span
+          >
+          <span class="in">인쇄해도 눈으로는 차이를 알 수 없습니다.</span>
+        </p>
+
+        <p class="d-swatch">
+          <i class="chip chip-screen"></i> 화면 →
+          <i class="chip chip-ink"></i> 잉크
+          <b>ΔE <output class="v-de">20</output></b>
+        </p>
+
+        <ul class="preflight" aria-label="점검 결과">
+          <li class="pf-gamut">
+            <span>색</span
+            ><b><span class="out">✕</span><span class="in">✓</span></b>
+          </li>
+          <li><span>해상도</span><b>✓ 벡터</b></li>
+          <li><span>글꼴</span><b>✓ 포함</b></li>
+          <li><span>재단 여유</span><b>✓ 3 mm</b></li>
+        </ul>
+        <dl class="d-settings">
+          <div>
+            <dt>색상</dt>
+            <dd>CMYK 4도 · ISO Coated v2</dd>
+          </div>
+          <div>
+            <dt>판</dt>
+            <dd class="plates-line">
+              C <output class="v-ink" data-i="0">40</output> · M
+              <output class="v-ink" data-i="1">0</output> · Y
+              <output class="v-ink" data-i="2">47</output> · K
+              <output class="v-ink" data-i="3">25</output>
+            </dd>
+          </div>
+          <div>
+            <dt>렌더링 의도</dt>
+            <dd>상대 색도 · 가장 가까운 색으로</dd>
+          </div>
+          <div>
+            <dt>용지</dt>
+            <dd>A4 · 코팅지 150g</dd>
+          </div>
+        </dl>
+
+        <!-- 인쇄 단추  -->
+        <div class="d-actions">
+          <label class="btn" for="job-cancel">화면에 두기</label>
+          <label class="btn btn-primary btn-try" for="job-refuse">인쇄</label>
+          <label class="btn btn-primary btn-go" for="job-print"
+            ><span class="anyway">그래도</span>인쇄</label
+          >
+        </div>
+      </section>
+
+      <!-- 취소했을 때 -->
+      <p class="toast" role="status">
+        <span>이 색은 화면에 두었습니다.</span>
+        <label class="btn" for="job-idle">다시 인쇄하기</label>
+      </p>
+
+      <!-- ========================================================================= -->
+
+      <!-- 인쇄했을 때 -->
+      <div class="desk" aria-hidden="true"></div>
+      <figure class="output">
+        <div class="sheet" aria-hidden="true">
+          <!-- 포스터 -->
+          <div class="print">
+            <p class="print-top">
+              <b>iidb 262 final</b> <time class="today"></time>
+            </p>
+            <p class="print-code">CMYK · ΔE <output class="v-de">20</output></p>
+            <p class="print-title type">
+              <span class="ink">이 색은</span><br />
+              <span class="ink">인쇄</span><span class="ink-out">되지 않</span
+              ><br />
+              <span class="ink-in">됩</span><span class="ink-out">습</span
+              ><span class="ink">니다.</span>
+            </p>
+          </div>
+          <!-- 컬러 바 · 잉크 양 · 작업 정보 · 핀 마크 · 도장 -->
+          <p class="bar">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </p>
+          <ul class="plates">
+            <li><b>C</b><output class="v-ink" data-i="0">40</output></li>
+            <li><b>M</b><output class="v-ink" data-i="1">0</output></li>
+            <li><b>Y</b><output class="v-ink" data-i="2">47</output></li>
+            <li><b>K</b><output class="v-ink" data-i="3">25</output></li>
+          </ul>
+          <p class="slug">
+            08C_그래도인쇄.pdf · 교정 1 · ISO Coated v2 · 175 lpi
+          </p>
+          <i class="reg"></i><i class="reg"></i><i class="reg"></i
+          ><i class="reg"></i>
+          <p class="stamp">
+            <span class="out"
+              >그래도 인쇄<small
+                ><time class="today" data-short></time> 교정 1</small
+              ></span
+            >
+            <span class="in"
+              >교정 확인<small
+                ><time class="today" data-short></time> 교정 1</small
+              ></span
+            >
+          </p>
+        </div>
+        <figcaption>
+          <p>
+            <i class="chip chip-screen"></i>
+            <span class="out"
+              ><b>인쇄했습니다.</b> 종이 위의 색은 화면의 색과 ΔE
+              <output class="v-de">20</output>만큼 다릅니다.</span
+            >
+            <span class="in"
+              ><b>인쇄했습니다.</b> 종이 위의 색은 화면의 색과 거의
+              같습니다.</span
+            >
+          </p>
+          <label class="btn" for="job-idle">처음으로</label>
+        </figcaption>
+      </figure>
+
+      <div class="cursor" aria-hidden="true"><i></i></div>
+    </main>
+
+    <script src="./script.js"></script>
   </body>
 </html>
